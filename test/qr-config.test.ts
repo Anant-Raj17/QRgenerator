@@ -14,14 +14,19 @@ describe("buildQrOptions", () => {
     expect(options.cornersDotOptions.type).toBe("dot");
   });
 
-  it("omits image options when logo is missing", () => {
+  it("keeps safe image options defaults when logo is missing", () => {
     const options = buildQrOptions({
       ...DEFAULT_QR_STATE,
       logoDataUrl: undefined
     });
 
     expect(options.image).toBeUndefined();
-    expect(options.imageOptions).toBeUndefined();
+    expect(options.imageOptions).toEqual({
+      hideBackgroundDots: true,
+      imageSize: DEFAULT_QR_STATE.logoScale,
+      margin: 4,
+      crossOrigin: "anonymous"
+    });
   });
 
   it("bounds logo scale", () => {

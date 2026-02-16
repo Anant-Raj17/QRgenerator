@@ -10,7 +10,7 @@ export interface QRCodeStylingOptions {
     errorCorrectionLevel: "L" | "M" | "Q" | "H";
   };
   image?: string;
-  imageOptions?: {
+  imageOptions: {
     hideBackgroundDots: boolean;
     imageSize: number;
     margin: number;
@@ -60,14 +60,12 @@ export function buildQrOptions(state: QrState): QRCodeStylingOptions {
       errorCorrectionLevel: "H"
     },
     image: state.logoDataUrl,
-    imageOptions: state.logoDataUrl
-      ? {
-          hideBackgroundDots: true,
-          imageSize: logoScale,
-          margin: 4,
-          crossOrigin: "anonymous"
-        }
-      : undefined,
+    imageOptions: {
+      hideBackgroundDots: true,
+      imageSize: logoScale,
+      margin: 4,
+      crossOrigin: "anonymous"
+    },
     dotsOptions: {
       type: state.dotStyle,
       color: state.fgColor

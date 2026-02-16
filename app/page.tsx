@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import QRCodeStyling from "qr-code-styling";
 import { ExportButtons } from "@/components/export-buttons";
 import { QrControls } from "@/components/qr-controls";
 import { QrPreview } from "@/components/qr-preview";
@@ -40,24 +41,26 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
 
-    const init = async () => {
+    const init = () => {
       if (!mountRef.current || qrRef.current) {
         return;
       }
-
-      const module = await import("qr-code-styling");
-      const QRCodeStyling = module.default as unknown as QRCodeStylingCtor;
 
       if (!active || !mountRef.current) {
         return;
       }
 
-      const instance = new QRCodeStyling(buildQrOptions(state));
-      instance.append(mountRef.current);
-      qrRef.current = instance;
+      try {
+        const QRCodeStylingClass = QRCodeStyling as unknown as QRCodeStylingCtor;
+        const instance = new QRCodeStylingClass(buildQrOptions(state));
+        instance.append(mountRef.current);
+        qrRef.current = instance;
+      } catch (error) {
+        setExportError(error instanceof Error ? error.message : "Could not initialize QR preview.");
+      }
     };
 
-    void init();
+    init();
 
     return () => {
       active = false;
@@ -73,7 +76,11 @@ export default function HomePage() {
       return;
     }
 
-    qrRef.current.update(buildQrOptions(state));
+    try {
+      qrRef.current.update(buildQrOptions(state));
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : "Could not update QR preview.");
+    }
   }, [state]);
 
   const handleLogoUpload = (file: File | null) => {
